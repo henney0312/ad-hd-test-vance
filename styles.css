@@ -610,3 +610,21 @@ button.header-paw:hover { background: #dbe8ff; }
 @keyframes q-open { from { opacity: 0; transform: translateY(-4px); } }
 @keyframes q-grow { from { transform: scaleX(0); } }
 @media (min-width: 768px) { .q-row { grid-template-columns: minmax(0, 1fr) 200px 44px; font-size: 13.5px; } .q-stats-head { font-size: 14px; } }
+
+/* 1~5 동그라미 바로 밑 세로 막대 */
+.likert-bars { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 10px; animation: q-open .35s ease both; }
+.lb-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.lb-col b { font-size: 12px; font-weight: 700; color: var(--mute); }
+.lb-track { position: relative; width: 60%; max-width: 34px; height: 72px; border-radius: 8px; background: #eef1f5; overflow: hidden; }
+.lb-track i { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 8px; background: rgba(52, 120, 246, .35); animation: lb-grow .6s ease-out both; transform-origin: bottom; }
+.lb-col.mine b { color: var(--blue); }
+.lb-col.mine .lb-track i { background: var(--blue); }
+.likert-bars-note { margin: 8px 0 0; color: var(--sub); font-size: 12px; text-align: center; }
+.likert-bars-note b { color: var(--blue); }
+@keyframes lb-grow { from { transform: scaleY(0); } }
+@media (min-width: 768px) {
+  .likert-bars { max-width: 420px; gap: 12px; }
+  .likert-bars-note { max-width: 420px; }
+  .lb-col b { font-size: 13px; }
+  .lb-track { height: 90px; }
+}

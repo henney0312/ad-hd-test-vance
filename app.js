@@ -110,12 +110,30 @@
     return (points / total).toFixed(1)
   }
 
-  function likert(field, selected) {
+  function likert(field, selected, values) {
     var btns = [1, 2, 3, 4, 5].map(function (v) {
       return '<button class="' + (selected === v ? 'selected' : '') + '" data-action="likert" data-field="' + field + '" data-value="' + v + '" aria-label="' + v + '점" aria-pressed="' + (selected === v) + '"' + (state.submitted ? ' disabled' : '') + '>' + v + '</button>'
     }).join('')
     return '<div class="likert-scale"><div class="likert-buttons">' + btns + '</div>' +
+      likertBars(values, selected) +
       '<div class="likert-labels"><span>전혀 그렇지 않다</span><span>매우 그렇다</span></div></div>'
+  }
+
+  // 1~5 동그라미 바로 밑에 같은 칸으로 세로 막대 (답을 고른 뒤에만 표시)
+  function likertBars(values, selected) {
+    if (selected === null || selected === undefined || !ENDPOINT) return ''
+    if (!state.stats) return '<p class="likert-bars-note">다른 참여자 응답을 불러오는 중…</p>'
+    values = values || []
+    var total = 0
+    for (var k = 0; k < 5; k++) total += values[k] || 0
+    if (!total) return '<p class="likert-bars-note">아직 다른 응답이 없어요. 첫 번째 응답자예요!</p>'
+    var max = Math.max.apply(null, [0, 1, 2, 3, 4].map(function (k) { return values[k] || 0 }))
+    var cols = [0, 1, 2, 3, 4].map(function (k) {
+      var n = values[k] || 0, p = Math.round((n / total) * 100), h = max ? Math.max(4, Math.round((n / max) * 100)) : 0
+      return '<div class="lb-col' + (selected === k + 1 ? ' mine' : '') + '"><b>' + p + '%</b><div class="lb-track"><i style="height:' + h + '%"></i></div></div>'
+    }).join('')
+    return '<div class="likert-bars" aria-label="다른 참여자 응답 비율">' + cols + '</div>' +
+      '<p class="likert-bars-note">다른 참여자 <b>' + total.toLocaleString('ko-KR') + '명</b>의 응답 비율</p>'
   }
 
   function viewIntro() {
@@ -158,13 +176,12 @@
       '<div class="result-hero">' +
         '<span class="result-label">테스트 결과</span>' + cat('smile') +
         '<div class="result-badge">이 테스트 만으로는<br />ADHD를 진단할 수 없어요.</div>' +
-        '<h1>진단명은<br />유행어가 아닙니다.</h1>' +
         '<button class="scroll-note" data-action="scrollDown">눌러서 이유 보기<span class="scroll-arrow" aria-hidden="true"><i></i><i></i></span></button>' +
       '</div>' +
 
       '<article class="info-card language">' +
         '<span class="card-number">01</span>' +
-        '<h2>ADHD를 쓰기 전에<br />대체 표현을 고민해 보세요.</h2>' +
+        '<h2>“ADHD”라는 말을 쓰기 전에<br />대체 표현을 고민해 보세요.</h2>' +
         '<div class="phrase wrong"><span>이 말 대신</span><del>“나 완전 ADHD야.”</del></div>' +
         '<div class="phrase right"><span>이렇게 말해봅시다</span><b>“요즘 집중하기가 어려워.”</b><b>“자꾸 잊어버려서 불편해.”</b></div>' +
       '</article>' +
@@ -216,14 +233,11 @@
 
   function surveyBlock() {
     var canSubmit = surveyReady() && !state.isSubmitting && !state.submitted
-    var five = ['1점 (전혀 그렇지 않다)', '2점', '3점', '4점', '5점 (매우 그렇다)']
     var st = state.stats || {}
     return '<article class="survey" id="survey">' +
         '<span class="survey-label">인식 설문</span>' +
-        '<div class="survey-question"><h2>1. 평소 ‘나 완전 ADHD인가 봐’라는 말을 얼마나 자주 사용했나요?</h2>' + likert('surveyFrequency', state.surveyFrequency) +
-          questionStats(st.frequency, five, state.surveyFrequency === null ? null : state.surveyFrequency - 1) + '</div>' +
-        '<div class="survey-question"><h2>2. ADHD는 전문의의 진단이 필요한 신경발달장애라고 생각하나요?</h2>' + likert('surveyRecognition', state.surveyRecognition) +
-          questionStats(st.recognition, five, state.surveyRecognition === null ? null : state.surveyRecognition - 1) + '</div>' +
+        '<div class="survey-question"><h2>1. 평소 ‘나 완전 ADHD인가 봐’라는 말을 얼마나 자주 사용했나요?</h2>' + likert('surveyFrequency', state.surveyFrequency, st.frequency) + '</div>' +
+        '<div class="survey-question"><h2>2. ADHD는 전문의의 진단이 필요한 신경발달장애라고 생각하나요?</h2>' + likert('surveyRecognition', state.surveyRecognition, st.recognition) + '</div>' +
         '<div class="survey-question"><h2>3. 이번 테스트에 참여한 후, 일상적인 실수나 집중력 저하를 ADHD라고 표현하는 것에 대한 생각이 어떻게 달라졌나요?</h2>' +
           '<div class="survey-options">' + changeOptions.map(function (item, i) {
             return '<button class="' + (state.surveyChange === i ? 'selected' : '') + '" data-action="change" data-value="' + i + '" aria-pressed="' + (state.surveyChange === i) + '"' + (state.submitted ? ' disabled' : '') + '><i>' + (i + 1) + '</i>' + esc(item) + '<b>✓</b></button>'
