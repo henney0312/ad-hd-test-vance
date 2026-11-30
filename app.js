@@ -174,22 +174,22 @@
     return '<section class="result' + (state.verdictShown ? '' : ' enter') + '">' +
       '<div class="result-hero">' +
         '<span class="result-label">테스트 결과</span>' + cat('smile') +
-        '<div class="result-badge">판정 불가</div>' +
+        '<div class="result-badge">이 테스트 만으로는<br />ADHD임을 진단할 수 없어요.</div>' +
         '<h1>진단명은<br />유행어가 아닙니다.</h1>' +
         '<p class="consult-message">이 질문 만으로는<br />ADHD임을 알 수 없어요.</p>' +
-        '<button class="scroll-note" data-action="scrollDown">아래에서 이유를 확인해 보세요<span class="scroll-arrow" aria-hidden="true"><i></i><i></i></span></button>' +
+        '<button class="scroll-note" data-action="scrollDown">눌러서 이유 보기<span class="scroll-arrow" aria-hidden="true"><i></i><i></i></span></button>' +
       '</div>' +
 
       '<article class="info-card language">' +
         '<span class="card-number">01</span>' +
-        '<h2>익숙한 경험이<br />곧 진단은 아니에요.</h2>' +
+        '<h2>ADHD를 쓰기 전에<br />대체 표현을 고민해 보세요.</h2>' +
         '<div class="phrase wrong"><span>이 말 대신</span><del>“나 완전 ADHD야.”</del></div>' +
         '<div class="phrase right"><span>이렇게 말해봅시다</span><b>“요즘 집중하기가 어려워.”</b><b>“자꾸 잊어버려서 불편해.”</b></div>' +
       '</article>' +
 
       '<article class="info-card">' +
         '<span class="card-number">02</span>' +
-        '<h2>ADHD를 쓰기 전에<br />대체 표현을 고민해 보세요.</h2>' +
+        '<h2>익숙한 경험이<br />곧 진단은 아니에요.</h2>' +
         '<p>물건을 잃어버리거나 집중하기 어려운 순간은 누구에게나 있을 수 있어요. ' +
         'ADHD는 단순히 ‘산만한 상태’가 아니라 일상 전반에 지속적인 어려움을 일으키는' +
         '<strong> 신경발달장애</strong>예요.</p>' +
