@@ -403,6 +403,25 @@
     if (navigator.vibrate) setTimeout(function () { try { navigator.vibrate([30, 20, 60]) } catch (e) {} }, 1560)
   }
 
+  // 결과 화면까지 온 테스트 참여자를 시트 '참여' 탭에 기록 (설문 제출 여부와 별개)
+  function logVisit() {
+    if (!ENDPOINT) return
+    var first = true
+    try { first = !localStorage.getItem('adhd-test-visited'); localStorage.setItem('adhd-test-visited', '1') } catch (e) {}
+    try {
+      fetch(ENDPOINT, {
+        method: 'POST', mode: 'no-cors', keepalive: true,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          type: 'visit',
+          first: first,
+          device: window.matchMedia && window.matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop',
+          answers: state.answers.slice(0, questions.length),
+        }),
+      }).catch(function () {})
+    } catch (e) {}
+  }
+
   function render() {
     var s = state.screen
     var view = s + ':' + state.current
@@ -427,7 +446,7 @@
       if (sec) sec.classList.remove('enter')
     }
     window.scrollTo(0, keepScroll)
-    if (s === 'result' && view !== lastView && !state.verdictShown) { state.verdictShown = true; playVerdictMagic() }
+    if (s === 'result' && view !== lastView && !state.verdictShown) { state.verdictShown = true; playVerdictMagic(); logVisit() }
     lastView = view
 
     var ta = document.getElementById('survey-comment')
