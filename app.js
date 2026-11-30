@@ -176,7 +176,6 @@
         '<span class="result-label">테스트 결과</span>' + cat('smile') +
         '<div class="result-badge">이 테스트 만으로는<br />ADHD임을 진단할 수 없어요.</div>' +
         '<h1>진단명은<br />유행어가 아닙니다.</h1>' +
-        '<p class="consult-message">이 질문 만으로는<br />ADHD임을 알 수 없어요.</p>' +
         '<button class="scroll-note" data-action="scrollDown">눌러서 이유 보기<span class="scroll-arrow" aria-hidden="true"><i></i><i></i></span></button>' +
       '</div>' +
 

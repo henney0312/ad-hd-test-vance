@@ -591,3 +591,11 @@ button.header-paw:hover { background: #dbe8ff; }
 @media (min-width: 768px) { .result-badge { font-size: 40px; padding: 18px 30px 16px; } }
 .result-badge { width: fit-content; margin: 4px auto 14px; }
 @media (min-width: 768px) { .result-badge { margin: 8px auto 22px; } }
+
+/* "눌러서 이유 보기": 입체 버튼 */
+.result-hero .scroll-note { margin-top: 26px; padding: 13px 26px 11px; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .15);
+  background: linear-gradient(180deg, #5b95ff 0%, #3478f6 55%, #2b6ae0 100%);
+  box-shadow: 0 6px 0 #1d4fb0, 0 12px 22px rgba(52, 120, 246, .35), inset 0 1px 0 rgba(255, 255, 255, .45);
+  transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease; }
+.result-hero .scroll-note:hover { background: linear-gradient(180deg, #6aa0ff 0%, #3c80ff 55%, #2f70e8 100%); }
+.result-hero .scroll-note:active { transform: translateY(5px); box-shadow: 0 1px 0 #1d4fb0, 0 4px 10px rgba(52, 120, 246, .3), inset 0 1px 0 rgba(255, 255, 255, .35); }
