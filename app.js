@@ -53,7 +53,6 @@
   var lastView = ''
   var participants = 0
   var loadingTimer = null
-  var statsTimer = null
 
   function esc(s) {
     return String(s)
@@ -111,22 +110,6 @@
     return (points / total).toFixed(1)
   }
 
-  function liveStats(stats) {
-    var five = ['1점', '2점', '3점', '4점', '5점']
-    var ends = ['전혀 그렇지 않다', '매우 그렇다']
-    return '<section class="live-stats" aria-live="polite">' +
-      '<div class="stats-heading"><div><span><i></i> 실시간 통계</span><h2>다른 참여자들은<br />어떻게 답했을까요?</h2></div>' +
-      '<b>' + Number(stats.total || 0).toLocaleString('ko-KR') + '명</b></div>' +
-      '<div class="stat-card"><div class="stat-title"><span>진단명 표현 사용 빈도</span><b>' + average(stats.frequency) + '<small> / 5</small></b></div>' +
-      statBars(stats.frequency, five, true, ends) + '</div>' +
-      '<div class="stat-card"><div class="stat-title"><span>전문의 진단 필요성 인식</span><b>' + average(stats.recognition) + '<small> / 5</small></b></div>' +
-      statBars(stats.recognition, five, true, ends) + '</div>' +
-      '<div class="stat-card"><div class="stat-title"><span>테스트 후 인식 변화</span></div>' +
-      statBars(stats.change, ['계속 부적절', '이제 신중하게', '습관 지속 예상', '계속 문제없음', '잘 모르겠음', '기타'], false) + '</div>' +
-      '<p class="stats-update">5초마다 최신 응답으로 자동 업데이트됩니다.</p>' +
-      '</section>'
-  }
-
   function likert(field, selected) {
     var btns = [1, 2, 3, 4, 5].map(function (v) {
       return '<button class="' + (selected === v ? 'selected' : '') + '" data-action="likert" data-field="' + field + '" data-value="' + v + '" aria-label="' + v + '점" aria-pressed="' + (selected === v) + '"' + (state.submitted ? ' disabled' : '') + '>' + v + '</button>'
@@ -174,7 +157,7 @@
     return '<section class="result' + (state.verdictShown ? '' : ' enter') + '">' +
       '<div class="result-hero">' +
         '<span class="result-label">테스트 결과</span>' + cat('smile') +
-        '<div class="result-badge">이 테스트 만으로는<br />ADHD임을 진단할 수 없어요.</div>' +
+        '<div class="result-badge">이 테스트 만으로는<br />ADHD를 진단할 수 없어요.</div>' +
         '<h1>진단명은<br />유행어가 아닙니다.</h1>' +
         '<button class="scroll-note" data-action="scrollDown">눌러서 이유 보기<span class="scroll-arrow" aria-hidden="true"><i></i><i></i></span></button>' +
       '</div>' +
@@ -204,13 +187,7 @@
         '<a href="https://www.mentalhealth.go.kr/portal/disease/diseaseDetail.do?dissId=16" target="_blank" rel="noreferrer">공식 사이트 바로가기 <b>↗</b></a>' +
       '</article>' +
 
-      '<div class="next-step">' +
-        '<span>잠깐만요!</span>' +
-        '<h2>다른 사람들은<br />어떻게 생각할까요?</h2>' +
-        '<p>1분짜리 설문에 답하면 다른 참여자들의 응답 통계를 볼 수 있어요.</p>' +
-        '<button class="main-button" data-action="toSurvey">설문하고 통계 보기 <b>→</b></button>' +
-        '<button class="retry" data-action="restart">처음부터 다시 하기</button>' +
-      '</div>' +
+      surveyBlock() +
       '</section>'
   }
 
@@ -219,13 +196,34 @@
       (state.surveyChange !== CHANGE_OTHER || state.surveyChangeOther.trim() !== '')
   }
 
-  function viewSurvey() {
+  // 문항별 즉시 통계: 답을 고르면 바로 아래에 다른 참여자 응답 분포를 보여 줌 (내 선택 강조)
+  function questionStats(values, labels, selected) {
+    if (selected === null || selected === undefined) return ''
+    if (!ENDPOINT) return ''
+    if (!state.stats) return '<div class="q-stats loading">다른 참여자 응답을 불러오는 중…</div>'
+    values = values || []
+    var total = 0
+    for (var k = 0; k < labels.length; k++) total += values[k] || 0
+    if (!total) return '<div class="q-stats"><p class="q-stats-empty">아직 다른 응답이 없어요. 첫 번째 응답자예요!</p></div>'
+    var rows = labels.map(function (label, i) {
+      var p = Math.round(((values[i] || 0) / total) * 100)
+      var mine = i === selected
+      return '<div class="q-row' + (mine ? ' mine' : '') + '"><span>' + esc(label) + (mine ? ' <em>내 선택</em>' : '') + '</span>' +
+        '<div class="q-track"><i style="width:' + p + '%"></i></div><b>' + p + '%</b></div>'
+    }).join('')
+    return '<div class="q-stats" aria-live="polite"><p class="q-stats-head">다른 참여자 <b>' + total.toLocaleString('ko-KR') + '명</b>은 이렇게 답했어요</p>' + rows + '</div>'
+  }
+
+  function surveyBlock() {
     var canSubmit = surveyReady() && !state.isSubmitting && !state.submitted
-    return '<section class="survey-page enter">' +
-      '<article class="survey" id="survey">' +
+    var five = ['1점 (전혀 그렇지 않다)', '2점', '3점', '4점', '5점 (매우 그렇다)']
+    var st = state.stats || {}
+    return '<article class="survey" id="survey">' +
         '<span class="survey-label">인식 설문</span>' +
-        '<div class="survey-question"><h2>1. 평소 ‘나 완전 ADHD인가 봐’라는 말을 얼마나 자주 사용했나요?</h2>' + likert('surveyFrequency', state.surveyFrequency) + '</div>' +
-        '<div class="survey-question"><h2>2. ADHD는 전문의의 진단이 필요한 신경발달장애라고 생각하나요?</h2>' + likert('surveyRecognition', state.surveyRecognition) + '</div>' +
+        '<div class="survey-question"><h2>1. 평소 ‘나 완전 ADHD인가 봐’라는 말을 얼마나 자주 사용했나요?</h2>' + likert('surveyFrequency', state.surveyFrequency) +
+          questionStats(st.frequency, five, state.surveyFrequency === null ? null : state.surveyFrequency - 1) + '</div>' +
+        '<div class="survey-question"><h2>2. ADHD는 전문의의 진단이 필요한 신경발달장애라고 생각하나요?</h2>' + likert('surveyRecognition', state.surveyRecognition) +
+          questionStats(st.recognition, five, state.surveyRecognition === null ? null : state.surveyRecognition - 1) + '</div>' +
         '<div class="survey-question"><h2>3. 이번 테스트에 참여한 후, 일상적인 실수나 집중력 저하를 ADHD라고 표현하는 것에 대한 생각이 어떻게 달라졌나요?</h2>' +
           '<div class="survey-options">' + changeOptions.map(function (item, i) {
             return '<button class="' + (state.surveyChange === i ? 'selected' : '') + '" data-action="change" data-value="' + i + '" aria-pressed="' + (state.surveyChange === i) + '"' + (state.submitted ? ' disabled' : '') + '><i>' + (i + 1) + '</i>' + esc(item) + '<b>✓</b></button>'
@@ -233,17 +231,17 @@
           (state.surveyChange === CHANGE_OTHER
             ? '<input id="survey-change-other" class="survey-other" type="text" maxlength="200" placeholder="생각을 직접 적어 주세요." value="' + esc(state.surveyChangeOther) + '"' + (state.submitted ? ' disabled' : '') + ' />'
             : '') +
+          questionStats(st.change, ['이전에도 지금도 부적절', '이제는 신중하게', '습관적으로 계속 사용할 듯', '이전에도 지금도 문제없음', '잘 모르겠음', '기타'], state.surveyChange) +
         '</div>' +
         '<div class="survey-question">' +
           '<label for="survey-comment">4. 이 테스트의 전후에서 ADHD에 대한 인식 변화가 있다면 적어주세요.</label>' +
           '<textarea id="survey-comment" placeholder="적어주시면 저희 팀에게 큰 힘이 됩니다." maxlength="1000" rows="5"' + (state.submitted ? ' disabled' : '') + '>' + esc(state.surveyComment) + '</textarea>' +
         '</div>' +
         '<button class="survey-submit" data-action="submit"' + (canSubmit ? '' : ' disabled') + '>' +
-          (state.submitted ? '응답 완료' : state.isSubmitting ? '응답 저장 중…' : '응답 제출하고 통계 보기') +
+          (state.submitted ? '응답 완료' : state.isSubmitting ? '응답 저장 중…' : '응답 제출하기') +
         '</button>' +
         (state.submitError ? '<p class="survey-error" role="alert">' + esc(state.submitError) + '</p>' : '') +
-        (state.submitted ? '<p class="survey-thanks">응답해 주셔서 감사합니다.</p>' : '') +
-        (state.submitted && state.stats ? liveStats(state.stats) : '') +
+        (state.submitted ? '<p class="survey-thanks">응답해 주셔서 감사합니다. 위 통계에 내 응답도 반영됐어요.</p>' : '') +
       '</article>' +
 
       '<div class="share">' +
@@ -251,8 +249,7 @@
         '<h2>진단명의 무게를 지키는 일,<br />함께 알리기</h2>' +
         '<button class="main-button" data-action="share">' + paw + ' ' + (state.copied ? '링크가 복사됐어요' : '친구에게 공유하기') + '</button>' +
         '<button class="retry" data-action="restart">처음부터 다시 하기</button>' +
-      '</div>' +
-      '</section>'
+      '</div>'
   }
 
   // 효과음: 파일 없이 Web Audio로 직접 합성 (저작권 걱정 없음)
@@ -424,13 +421,13 @@
     var keepScroll = view === lastView ? window.scrollY : 0
 
     var showBack = !(s === 'intro' || s === 'loading')
-    var body = s === 'intro' ? viewIntro() : s === 'quiz' ? viewQuiz() : s === 'loading' ? viewLoading() : s === 'survey' ? viewSurvey() : viewResult()
+    var body = s === 'intro' ? viewIntro() : s === 'quiz' ? viewQuiz() : s === 'loading' ? viewLoading() : viewResult()
 
     root.innerHTML =
       '<main class="site screen-' + s + '"><div class="phone">' +
         '<header><div class="header-inner">' +
           (showBack ? '<button class="ios-back" data-action="back" aria-label="이전 화면">‹</button>' : '<span class="nav-spacer"></span>') +
-          '<strong>' + (s === 'result' ? '테스트 결과' : s === 'survey' ? '인식 설문' : 'ADHD 자가진단 테스트') + '</strong>' +
+          '<strong>' + (s === 'result' ? '테스트 결과' : 'ADHD 자가진단 테스트') + '</strong>' +
           '<button class="header-paw feedback-open" data-action="feedback" aria-label="우리 팀에게 의견 보내기" title="우리 팀에게 의견 보내기">' + paw + '</button>' +
         '</div></header>' +
         body +
@@ -462,18 +459,8 @@
     if (s === 'loading') {
       loadingTimer = setTimeout(function () { setScreen('result') }, 1400)
     }
-    syncStatsPolling()
+    if (s === 'result' && ENDPOINT) refreshStats()
     render()
-  }
-
-  function syncStatsPolling() {
-    var should = state.screen === 'survey' && state.submitted && !!ENDPOINT
-    if (should && !statsTimer) {
-      statsTimer = setInterval(refreshStats, 5000)
-    } else if (!should && statsTimer) {
-      clearInterval(statsTimer)
-      statsTimer = null
-    }
   }
 
   function refreshStats() {
@@ -482,7 +469,8 @@
       .then(function (data) {
         if (data && typeof data.total === 'number') {
           state.stats = data
-          render()
+          // 결과 연출 도중 다시 그리면 애니메이션이 끊기므로, 이미 답을 고른 경우에만 갱신
+          if (state.screen === 'result' && (state.surveyFrequency !== null || state.surveyRecognition !== null || state.surveyChange !== null)) render()
         }
       })
       .catch(function () { /* 일시적 오류 시 마지막 통계 유지 */ })
@@ -528,7 +516,6 @@
       })
       .then(function () {
         state.isSubmitting = false
-        syncStatsPolling()
         render()
       })
   }
@@ -571,8 +558,6 @@
     if (state.screen === 'quiz' && state.current > 0) {
       state.current -= 1
       render()
-    } else if (state.screen === 'survey') {
-      setScreen('result')
     } else {
       setScreen('intro')
     }
@@ -597,7 +582,6 @@
       if (v === CHANGE_OTHER) { var o = document.getElementById('survey-change-other'); if (o && !o.value) o.focus() }
     }
     else if (a === 'submit') submitSurvey()
-    else if (a === 'toSurvey') setScreen('survey')
     else if (a === 'scrollDown') {
       var card = root.querySelector('.info-card')
       if (card) window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth' })
@@ -716,6 +700,7 @@
       .then(function (d) {
         if (d && typeof d.total === 'number') {
           participants = d.total
+          if (!state.stats) state.stats = d
           if (state.screen === 'intro') render()
         }
       })

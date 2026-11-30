@@ -592,10 +592,21 @@ button.header-paw:hover { background: #dbe8ff; }
 .result-badge { width: fit-content; margin: 4px auto 14px; }
 @media (min-width: 768px) { .result-badge { margin: 8px auto 22px; } }
 
-/* "눌러서 이유 보기": 입체 버튼 */
-.result-hero .scroll-note { margin-top: 26px; padding: 13px 26px 11px; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, .15);
-  background: linear-gradient(180deg, #5b95ff 0%, #3478f6 55%, #2b6ae0 100%);
-  box-shadow: 0 6px 0 #1d4fb0, 0 12px 22px rgba(52, 120, 246, .35), inset 0 1px 0 rgba(255, 255, 255, .45);
-  transform: translateY(0); transition: transform .08s ease, box-shadow .08s ease; }
-.result-hero .scroll-note:hover { background: linear-gradient(180deg, #6aa0ff 0%, #3c80ff 55%, #2f70e8 100%); }
-.result-hero .scroll-note:active { transform: translateY(5px); box-shadow: 0 1px 0 #1d4fb0, 0 4px 10px rgba(52, 120, 246, .3), inset 0 1px 0 rgba(255, 255, 255, .35); }
+/* 설문 문항별 즉시 통계 */
+.q-stats { margin-top: 14px; padding: 14px 14px 12px; border-radius: 12px; background: var(--blue-soft); animation: q-open .35s ease both; }
+.q-stats.loading, .q-stats-empty { color: var(--sub); font-size: 13px; margin: 0; }
+.q-stats.loading { background: #f2f4f6; }
+.q-stats-head { margin: 0 0 10px; color: var(--ink); font-size: 13px; font-weight: 600; }
+.q-stats-head b { color: var(--blue); }
+.q-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px 40px; align-items: center; gap: 8px; padding: 4px 0; font-size: 12.5px; color: var(--sub); }
+.q-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.q-row em { margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: var(--blue); color: #fff; font-size: 10.5px; font-style: normal; font-weight: 700; }
+.q-track { height: 8px; border-radius: 8px; background: rgba(52, 120, 246, .12); overflow: hidden; }
+.q-track i { display: block; height: 100%; border-radius: 8px; background: rgba(52, 120, 246, .45); animation: q-grow .6s ease-out both; transform-origin: left; }
+.q-row b { text-align: right; font-weight: 700; color: var(--sub); }
+.q-row.mine { color: var(--ink); font-weight: 700; }
+.q-row.mine .q-track i { background: var(--blue); }
+.q-row.mine b { color: var(--blue); }
+@keyframes q-open { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes q-grow { from { transform: scaleX(0); } }
+@media (min-width: 768px) { .q-row { grid-template-columns: minmax(0, 1fr) 200px 44px; font-size: 13.5px; } .q-stats-head { font-size: 14px; } }
