@@ -6,7 +6,7 @@
  * 시트 구성
  * - '응답' 탭: 응답 원본 (주관식 포함). 시트 소유자·공유받은 사람만 볼 수 있음.
  * - '통계' 탭: 문항별 응답 수·비율·평균 (수식으로 자동 갱신)
- * - '참여' 탭: 결과 화면까지 온 테스트 참여 기록 (설문 제출과 별개). H열에 참여 수 자동 집계
+ * - '참여' 탭: 결과 화면까지 온 테스트 참여 기록 (중복 포함). D1에 총 참여 수 자동 집계
  * - '의견' 탭: 상단 발바닥 버튼으로 받은 팀 의견 (설문과 별도, 웹에 공개되지 않음)
  * - 웹페이지에 공개되는 실시간 통계에는 객관식 집계만 포함되며 주관식은 절대 포함되지 않음.
  */
@@ -14,8 +14,7 @@ var RESPONSE_SHEET = '응답';
 var SUMMARY_SHEET = '통계';
 var FEEDBACK_SHEET = '의견';
 var VISIT_SHEET = '참여';
-var VISIT_HEADERS = ['참여 시각', '첫 참여 여부', '기기', '문항1', '문항2', '문항3', '문항4', '문항5'];
-var ANSWER_LABELS = ['전혀 없다', '가끔 있다', '자주 있다', '매우 자주 있다'];
+var VISIT_HEADERS = ['참여 시각'];
 var FEEDBACK_HEADERS = ['제출 시각', '의견', '보낸 화면'];
 var HEADERS = ['제출 시각', 'Q1 진단명 표현 사용 빈도 (1~5)', 'Q2 전문의 진단 필요성 인식 (1~5)', 'Q3 인식 변화 (선택지 1~6)', 'Q4 주관식', 'Q3 기타 직접 작성'];
 var CHANGE_LABELS = [
@@ -40,41 +39,28 @@ function visits_() {
   var sh = ss.getSheetByName(VISIT_SHEET);
   if (!sh) sh = ss.insertSheet(VISIT_SHEET);
   if (sh.getLastRow() === 0) {
-    sh.appendRow(VISIT_HEADERS);
+    sh.getRange('A1:D1').setValues([[VISIT_HEADERS[0], '', '총 참여 수', '=COUNTA(A2:A)']]);
     sh.setFrozenRows(1);
-    sh.getRange(1, 1, 1, VISIT_HEADERS.length).setFontWeight('bold').setBackground('#e5f3ff');
-    sh.setColumnWidth(1, 150);
-    // 집계 칸 (J~K열): 행을 지워도 자동으로 다시 계산됨
-    sh.getRange('J1:K4').setValues([
-      ['테스트 참여 집계', ''],
-      ['총 참여 횟수 (다시 하기 포함)', '=COUNTA(A2:A)'],
-      ['첫 참여 수 (같은 기기 중복 제외)', '=COUNTIF(B2:B,"첫 참여")'],
-      ['설문 제출 수', "=COUNT('" + RESPONSE_SHEET + "'!B2:B)"],
-    ]);
-    sh.getRange('J1:K1').setFontWeight('bold').setBackground('#e5f3ff');
-    sh.getRange('K2:K4').setFontWeight('bold');
-    sh.setColumnWidth(10, 230);
+    sh.getRange('A1').setFontWeight('bold').setBackground('#e5f3ff');
+    sh.getRange('C1:D1').setFontWeight('bold').setBackground('#e5f3ff');
+    sh.setColumnWidth(1, 170);
   }
   return sh;
 }
 
-function saveVisit_(v) {
-  var answers = Array.isArray(v.answers) ? v.answers.slice(0, 5) : [];
-  var row = [new Date(), v.first === false ? '다시 참여' : '첫 참여', v.device === 'mobile' ? '모바일' : v.device === 'desktop' ? '데스크탑' : ''];
-  for (var i = 0; i < 5; i++) row.push(ANSWER_LABELS[answers[i]] || '');
+function saveVisit_() {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     var sh = visits_();
     // 오른쪽 집계 칸 때문에 appendRow 대신 A열 기준 다음 빈 행에 기록
     var next = sh.getRange('A1:A').getValues().filter(function (r) { return r[0] !== ''; }).length + 1;
-    sh.getRange(next, 1, 1, row.length).setValues([row]);
+    sh.getRange(next, 1).setValue(new Date());
   } finally {
     lock.releaseLock();
   }
   return json_({ ok: true });
 }
-
 function feedback_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(FEEDBACK_SHEET);
@@ -206,7 +192,7 @@ function doPost(e) {
   var v;
   try { v = JSON.parse(e.postData.contents); } catch (err) { return json_({ error: '올바른 설문 응답 형식이 아닙니다.' }); }
   if (v && v.type === 'feedback') return saveFeedback_(v);
-  if (v && v.type === 'visit') return saveVisit_(v);
+  if (v && v.type === 'visit') return saveVisit_();
   if (!v || !isScale_(v.frequency) || !isScale_(v.recognition) || !isScale_(v.changeResponse, 6)) {
     return json_({ error: '모든 선택 문항에 응답해 주세요.' });
   }
