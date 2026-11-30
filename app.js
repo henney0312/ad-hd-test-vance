@@ -175,13 +175,20 @@
       '<div class="result-hero">' +
         '<span class="result-label">테스트 결과</span>' + cat('smile') +
         '<div class="result-badge">판정 불가</div>' +
-        '<h1>이 질문 만으로는<br />ADHD임을 알 수 없어요.</h1>' +
-        '<p class="consult-message">정확한 정보를 얻기 위해서는<br />전문가의 상담을 받아야합니다.</p>' +
+        '<h1>진단명은 밈이나<br />유행어가 아니에요.</h1>' +
+        '<p class="consult-message">이 질문 만으로는<br />ADHD임을 알 수 없어요.</p>' +
         '<span class="scroll-note">아래에서 이유를 확인해 보세요 ↓</span>' +
       '</div>' +
 
-      '<article class="info-card">' +
+      '<article class="info-card language">' +
         '<span class="card-number">01</span>' +
+        '<h2>ADHD를 쓰기 전에<br />대체 표현을 고민해 보세요.</h2>' +
+        '<div class="phrase wrong"><span>이 말 대신</span><del>“나 완전 ADHD야.”</del></div>' +
+        '<div class="phrase right"><span>이렇게 말해봅시다</span><b>“요즘 집중하기가 어려워.”</b><b>“자꾸 잊어버려서 불편해.”</b></div>' +
+      '</article>' +
+
+      '<article class="info-card">' +
+        '<span class="card-number">02</span>' +
         '<h2>익숙한 경험이<br />곧 진단은 아니에요.</h2>' +
         '<p>물건을 잃어버리거나 집중하기 어려운 순간은 누구에게나 있을 수 있어요. ' +
         'ADHD는 단순히 ‘산만한 상태’가 아니라 일상 전반에 지속적인 어려움을 일으키는' +
@@ -191,13 +198,6 @@
           '<i>≠</i>' +
           '<div><span>의학적 진단</span><b>전문가의 종합 평가</b></div>' +
         '</div>' +
-      '</article>' +
-
-      '<article class="info-card language">' +
-        '<span class="card-number">02</span>' +
-        '<h2>진단명은 밈이나<br />유행어가 아니에요.</h2>' +
-        '<div class="phrase wrong"><span>이 말 대신</span><del>“나 완전 ADHD야.”</del></div>' +
-        '<div class="phrase right"><span>이렇게 말해봅시다</span><b>“요즘 집중하기가 어려워.”</b><b>“자꾸 잊어버려서 불편해.”</b></div>' +
       '</article>' +
 
       '<article class="official-link-card">' +
