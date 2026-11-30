@@ -570,3 +570,16 @@ button.header-paw:hover { background: #dbe8ff; }
 }
 .survey-other { width: 100%; margin-top: 10px; padding: 13px 14px; border: 1px solid var(--blue); border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; }
 .survey-other:focus { outline: 3px solid rgba(52, 120, 246, .2); }
+
+/* "아래에서 이유를 확인해 보세요": 크게, 눌러서 내려가고 싶게 */
+.result-hero .scroll-note { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; margin: 30px auto 0; padding: 12px 22px 10px;
+  border: 0; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font: inherit; font-size: 16px; font-weight: 700; letter-spacing: -.02em; cursor: pointer; }
+.result-hero .scroll-note:hover { background: #dce9ff; }
+.scroll-arrow { position: relative; display: block; width: 22px; height: 22px; }
+.scroll-arrow i { position: absolute; left: 4px; width: 14px; height: 14px; border-right: 3px solid currentColor; border-bottom: 3px solid currentColor; transform: rotate(45deg);
+  animation: scroll-hint 1.4s ease-in-out infinite; }
+.scroll-arrow i:first-child { top: -4px; opacity: .45; }
+.scroll-arrow i:last-child { top: 4px; animation-delay: .15s; }
+@keyframes scroll-hint { 0%, 100% { transform: translateY(0) rotate(45deg); } 50% { transform: translateY(6px) rotate(45deg); } }
+@media (min-width: 768px) { .result-hero .scroll-note { font-size: 18px; padding: 14px 28px 12px; } }
+@media (prefers-reduced-motion: reduce) { .scroll-arrow i { animation: none; } }
