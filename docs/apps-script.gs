@@ -6,7 +6,7 @@
  * 시트 구성
  * - '응답' 탭: 응답 원본 (주관식 포함). 시트 소유자·공유받은 사람만 볼 수 있음.
  * - '통계' 탭: 문항별 응답 수·비율·평균 (수식으로 자동 갱신)
- * - '참여' 탭: 결과 화면까지 온 테스트 참여 기록 (중복 포함). J1에 총 참여 수 자동 집계
+ * - '참여' 탭: 결과 화면까지 온 테스트 참여 기록 (중복 포함). I1에 총 참여 수 자동 집계
  * - '의견' 탭: 상단 발바닥 버튼으로 받은 팀 의견 (설문과 별도, 웹에 공개되지 않음)
  * - 웹페이지에 공개되는 실시간 통계에는 객관식 집계만 포함되며 주관식은 절대 포함되지 않음.
  */
@@ -14,7 +14,7 @@ var RESPONSE_SHEET = '응답';
 var SUMMARY_SHEET = '통계';
 var FEEDBACK_SHEET = '의견';
 var VISIT_SHEET = '참여';
-var VISIT_HEADERS = ['참여 시각', '기기', '문항1', '문항2', '문항3', '문항4', '문항5'];
+var VISIT_HEADERS = ['기기', '문항1', '문항2', '문항3', '문항4', '문항5'];
 var ANSWER_LABELS = ['전혀 없다', '가끔 있다', '자주 있다', '매우 자주 있다'];
 var FEEDBACK_HEADERS = ['제출 시각', '의견', '보낸 화면'];
 var HEADERS = ['제출 시각', 'Q1 진단명 표현 사용 빈도 (1~5)', 'Q2 전문의 진단 필요성 인식 (1~5)', 'Q3 인식 변화 (선택지 1~6)', 'Q4 주관식', 'Q3 기타 직접 작성'];
@@ -38,13 +38,18 @@ function setup() {
 function visits_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(VISIT_SHEET);
+  // 예전 형식으로 만들어진 탭이면 이름을 바꿔 보관하고 새 형식으로 다시 만듦
+  if (sh && sh.getLastRow() > 0 && sh.getRange(1, 1).getValue() !== VISIT_HEADERS[0]) {
+    sh.setName(VISIT_SHEET + ' (이전 형식)');
+    sh = null;
+  }
   if (!sh) sh = ss.insertSheet(VISIT_SHEET);
   if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, VISIT_HEADERS.length).setValues([VISIT_HEADERS]).setFontWeight('bold').setBackground('#e5f3ff');
-    // 집계 칸 (I~J열): 행을 지워도 자동으로 다시 계산됨
-    sh.getRange('I1:J1').setValues([['총 참여 수 (중복 포함)', '=COUNTA(A2:A)']]).setFontWeight('bold').setBackground('#e5f3ff');
+    // 집계 칸 (H~I열): 행을 지워도 자동으로 다시 계산됨
+    sh.getRange('H1:I1').setValues([['총 참여 수 (중복 포함)', '=COUNTA(A2:A)']]).setFontWeight('bold').setBackground('#e5f3ff');
     sh.setFrozenRows(1);
-    sh.setColumnWidth(9, 170);
+    sh.setColumnWidth(8, 170);
     sh.setColumnWidth(1, 170);
   }
   return sh;
@@ -52,7 +57,7 @@ function visits_() {
 
 function saveVisit_(v) {
   var answers = Array.isArray(v.answers) ? v.answers.slice(0, 5) : [];
-  var row = [new Date(), v.device === 'mobile' ? '모바일' : v.device === 'desktop' ? '데스크탑' : ''];
+  var row = [v.device === 'mobile' ? '모바일' : v.device === 'desktop' ? '데스크탑' : '알 수 없음'];
   for (var i = 0; i < 5; i++) row.push(ANSWER_LABELS[answers[i]] || '');
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
